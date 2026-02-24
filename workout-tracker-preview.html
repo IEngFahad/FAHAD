@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تتبع التمارين - الأسبوع الأول</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #fbbf24;
+      --gold-dim: rgba(251,191,36,0.3);
+      --gold-faint: rgba(251,191,36,0.08);
+      --bg: #081410;
+      --card: #0d1f14;
+      --text: #e2e8f0;
+      --muted: #9ca3af;
+      --border: rgba(255,255,255,0.07);
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: radial-gradient(ellipse at top, #0f2318 0%, #081410 50%, #060e0a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      direction: rtl;
+    }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #081410; }
+    ::-webkit-scrollbar-thumb { background: #d97706; border-radius: 3px; }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 40px 16px 60px;
+    }
+
+    /* ===== HEADER ===== */
+    header { text-align: center; margin-bottom: 40px; animation: fadeUp 0.6s ease both; }
+
+    .deco-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .deco-line .line {
+      height: 1px;
+      width: 80px;
+      background: linear-gradient(to right, transparent, var(--gold-dim));
+    }
+    .deco-line .line.left { background: linear-gradient(to left, transparent, var(--gold-dim)); }
+    .deco-line span { color: rgba(251,191,36,0.5); font-size: 18px; }
+
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 3.2rem);
+      font-weight: 900;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b, #fde68a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+
+    .overall-progress {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 16px 32px;
+      border-radius: 16px;
+      background: var(--gold-faint);
+      border: 1px solid rgba(251,191,36,0.2);
+    }
+
+    .overall-progress .pct {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .progress-bar-wrap {
+      width: 140px;
+      height: 7px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(to left, #fbbf24, #f59e0b);
+      transition: width 0.7s cubic-bezier(.4,0,.2,1);
+    }
+
+    .progress-label {
+      font-size: 0.72rem;
+      color: #6b7280;
+    }
+
+    /* ===== CARDS ===== */
+    .cards { display: flex; flex-direction: column; gap: 20px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(251,191,36,0.25);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 0 24px rgba(251,191,36,0.04), 0 4px 20px rgba(0,0,0,0.4);
+      transition: border-color 0.3s, box-shadow 0.3s;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .card:hover {
+      border-color: rgba(251,191,36,0.45);
+      box-shadow: 0 0 32px rgba(251,191,36,0.09), 0 4px 28px rgba(0,0,0,0.5);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(251,191,36,0.12);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card-header:hover { background: rgba(255,255,255,0.02); }
+
+    .day-info { display: flex; align-items: center; gap: 12px; }
+    .day-emoji { font-size: 22px; }
+    .day-name { font-size: 1rem; font-weight: 700; color: var(--gold); }
+    .day-focus { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .header-right { display: flex; align-items: center; gap: 12px; }
+
+    .mini-progress {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+    }
+
+    .mini-progress-text { font-size: 0.7rem; color: var(--muted); }
+    .mini-bar-wrap { width: 80px; height: 5px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--gold);
+      transition: width 0.5s ease;
+    }
+
+    .toggle-arrow {
+      color: #6b7280;
+      font-size: 14px;
+      transition: transform 0.3s;
+    }
+    .toggle-arrow.open { transform: rotate(180deg); }
+
+    /* ===== TABLE ===== */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead tr {
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    th {
+      padding: 10px 12px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    th:first-child { text-align: right; }
+    th:not(:first-child) { text-align: center; }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      transition: background 0.25s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,0.04); }
+    tbody tr.saved-flash { background: rgba(251,191,36,0.12) !important; }
+
+    td {
+      padding: 12px;
+      font-size: 0.85rem;
+    }
+
+    td:first-child { text-align: right; font-weight: 500; color: #e2e8f0; }
+
+    td.sets-cell {
+      text-align: center;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    td.reps-cell {
+      text-align: center;
+      color: #d1d5db;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    td.weight-cell { text-align: center; }
+
+    .weight-input-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .input-wrap { position: relative; }
+
+    input[type="number"] {
+      width: 70px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #fff;
+      font-family: 'Tajawal', sans-serif;
+      transition: border-color 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]::placeholder { color: #4b5563; }
+    input[type="number"]:focus { outline: none; border-color: rgba(251,191,36,0.5); }
+
+    .kg-label {
+      position: absolute;
+      left: -22px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.7rem;
+      color: #6b7280;
+      pointer-events: none;
+    }
+
+    .save-btn {
+      padding: 5px 12px;
+      border-radius: 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-family: 'Tajawal', sans-serif;
+      cursor: pointer;
+      border: 1px solid rgba(251,191,36,0.35);
+      background: rgba(251,191,36,0.1);
+      color: var(--gold);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .save-btn:hover { background: rgba(251,191,36,0.2); transform: scale(1.05); }
+    .save-btn:active { transform: scale(0.95); }
+
+    .save-btn.saved {
+      background: var(--gold);
+      color: #000;
+      border-color: var(--gold);
+      transform: scale(0.95);
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      animation: fadeUp 0.5s 0.8s ease both;
+    }
+
+    .footer-line {
+      width: 80px;
+      height: 1px;
+      background: rgba(251,191,36,0.15);
+      margin: 0 auto 14px;
+    }
+
+    footer p { font-size: 0.72rem; color: #374151; }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="deco-line">
+      <div class="line"></div>
+      <span>⚡</span>
+      <div class="line left"></div>
+    </div>
+    <h1>الأسبوع الأول</h1>
+    <p class="subtitle">سجّل أوزانك وتابع تقدمك 🔥</p>
+    <div class="overall-progress">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="pct" id="overall-pct">0%</span>
+        <span style="color:#6b7280;font-size:0.85rem;">مكتمل</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="overall-bar" style="width:0%"></div>
+      </div>
+      <p class="progress-label" id="overall-label">0 من 27 تمرين</p>
+    </div>
+  </header>
+
+  <div class="cards" id="cards-container"></div>
+
+  <footer>
+    <div class="footer-line"></div>
+    <p>البيانات محفوظة محلياً على جهازك 🔒</p>
+  </footer>
+</div>
+
+<script>
+const STORAGE_KEY = 'workout_tracker_week1';
+
+const weekData = [
+  {
+    id: 'day1', day: 'اليوم الأول', focus: 'الصدر والكتف الأمامي', emoji: '💪',
+    exercises: [
+      { id: 'e1', name: 'بنش برس (Bench Press)', sets: 4, reps: '8-10' },
+      { id: 'e2', name: 'انكلاين دمبل بنش', sets: 3, reps: '10-12' },
+      { id: 'e3', name: 'كيبل كروس أوفر', sets: 3, reps: '12-15' },
+      { id: 'e4', name: 'دمبل شولدر بريس', sets: 4, reps: '8-10' },
+      { id: 'e5', name: 'لاترال رايز', sets: 3, reps: '12-15' },
+    ]
+  },
+  {
+    id: 'day2', day: 'اليوم الثاني', focus: 'الظهر والكتف الخلفي', emoji: '🏋️',
+    exercises: [
+      { id: 'e6', name: 'ديدليفت (Deadlift)', sets: 4, reps: '6-8' },
+      { id: 'e7', name: 'بار بيل رو', sets: 4, reps: '8-10' },
+      { id: 'e8', name: 'لات بول داون', sets: 3, reps: '10-12' },
+      { id: 'e9', name: 'سيتد كيبل رو', sets: 3, reps: '10-12' },
+      { id: 'e10', name: 'ريير ديلت فلاي', sets: 3, reps: '12-15' },
+    ]
+  },
+  {
+    id: 'day3', day: 'اليوم الثالث', focus: 'الأرجل', emoji: '🦵',
+    exercises: [
+      { id: 'e11', name: 'سكوات (Squat)', sets: 4, reps: '8-10' },
+      { id: 'e12', name: 'ليغ بريس', sets: 4, reps: '10-12' },
+      { id: 'e13', name: 'ليغ كيرل', sets: 3, reps: '10-12' },
+      { id: 'e14', name: 'ليغ إكستنشن', sets: 3, reps: '12-15' },
+      { id: 'e15', name: 'كالف رايز', sets: 4, reps: '15-20' },
+    ]
+  },
+  {
+    id: 'day4', day: 'اليوم الرابع', focus: 'راحة / كارديو خفيف', emoji: '🧘',
+    exercises: [
+      { id: 'e16', name: 'مشي على التريدميل', sets: 1, reps: '30 دقيقة' },
+      { id: 'e17', name: 'تمارين إطالة', sets: 1, reps: '15 دقيقة' },
+    ]
+  },
+  {
+    id: 'day5', day: 'اليوم الخامس', focus: 'البايسبس والترايسبس', emoji: '💥',
+    exercises: [
+      { id: 'e18', name: 'بار كيرل (Bicep Curl)', sets: 4, reps: '8-10' },
+      { id: 'e19', name: 'هامر كيرل', sets: 3, reps: '10-12' },
+      { id: 'e20', name: 'ترايسبس بوش داون', sets: 4, reps: '10-12' },
+      { id: 'e21', name: 'سكال كراشر', sets: 3, reps: '10-12' },
+      { id: 'e22', name: 'كيبل بايسبس كيرل', sets: 3, reps: '12-15' },
+    ]
+  },
+  {
+    id: 'day6', day: 'اليوم السادس', focus: 'الكتف الكامل والعضلة الجانبية', emoji: '🔥',
+    exercises: [
+      { id: 'e23', name: 'أوفر هيد بريس', sets: 4, reps: '8-10' },
+      { id: 'e24', name: 'أرنولد بريس', sets: 3, reps: '10-12' },
+      { id: 'e25', name: 'فرونت رايز', sets: 3, reps: '12-15' },
+      { id: 'e26', name: 'أبرايت رو', sets: 3, reps: '10-12' },
+      { id: 'e27', name: 'فيس بول', sets: 3, reps: '12-15' },
+    ]
+  },
+  {
+    id: 'day7', day: 'اليوم السابع', focus: 'راحة تامة', emoji: '😴',
+    exercises: [
+      { id: 'e28', name: 'استرخاء وتعافي', sets: 1, reps: '—' },
+    ]
+  },
+];
+
+// Load saved weights
+function loadWeights() {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored ? JSON.parse(stored) : {};
+  } catch { return {}; }
+}
+
+function saveWeights(weights) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(weights)); } catch(e) {}
+}
+
+let weights = loadWeights();
+
+function getTotalExercises() {
+  return weekData.reduce((a, d) => a + d.exercises.length, 0);
+}
+
+function getFilledCount() {
+  return Object.keys(weights).filter(k => weights[k] !== '' && weights[k] != null).length;
+}
+
+function updateOverallProgress() {
+  const total = getTotalExercises();
+  const filled = getFilledCount();
+  const pct = total > 0 ? Math.round((filled / total) * 100) : 0;
+  document.getElementById('overall-pct').textContent = pct + '%';
+  document.getElementById('overall-bar').style.width = pct + '%';
+  document.getElementById('overall-label').textContent = filled + ' من ' + total + ' تمرين';
+}
+
+function updateDayProgress(dayId) {
+  const day = weekData.find(d => d.id === dayId);
+  if (!day) return;
+  const filled = day.exercises.filter(ex => weights[ex.id]).length;
+  const total = day.exercises.length;
+  const pct = total > 0 ? (filled / total) * 100 : 0;
+  const miniText = document.getElementById('mini-text-' + dayId);
+  const miniBar = document.getElementById('mini-bar-' + dayId);
+  if (miniText) miniText.textContent = filled + '/' + total + ' مسجّل';
+  if (miniBar) miniBar.style.width = pct + '%';
+}
+
+function renderCard(day, index) {
+  const filled = day.exercises.filter(ex => weights[ex.id]).length;
+  const total = day.exercises.length;
+  const pct = total > 0 ? (filled / total) * 100 : 0;
+
+  const rows = day.exercises.map(ex => {
+    const saved = weights[ex.id] || '';
+    return `
+      <tr id="row-${ex.id}">
+        <td>${ex.name}</td>
+        <td class="sets-cell">${ex.sets}</td>
+        <td class="reps-cell">${ex.reps}</td>
+        <td class="weight-cell">
+          <div class="weight-input-group">
+            <div class="input-wrap">
+              <input
+                type="number"
+                id="inp-${ex.id}"
+                placeholder="0"
+                value="${saved}"
+                min="0"
+                step="0.5"
+                onkeydown="if(event.key==='Enter') doSave('${ex.id}','${day.id}')"
+              />
+              <span class="kg-label">كغ</span>
+            </div>
+            <button
+              class="save-btn"
+              id="btn-${ex.id}"
+              onclick="doSave('${ex.id}','${day.id}')"
+            >حفظ</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.animationDelay = (index * 100 + 100) + 'ms';
+  card.id = 'card-' + day.id;
+  card.innerHTML = `
+    <div class="card-header" onclick="toggleCard('${day.id}')">
+      <div class="day-info">
+        <span class="day-emoji">${day.emoji}</span>
+        <div>
+          <div class="day-name">${day.day}</div>
+          <div class="day-focus">${day.focus}</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="mini-progress">
+          <span class="mini-progress-text" id="mini-text-${day.id}">${filled}/${total} مسجّل</span>
+          <div class="mini-bar-wrap">
+            <div class="mini-bar-fill" id="mini-bar-${day.id}" style="width:${pct}%"></div>
+          </div>
+        </div>
+        <span class="toggle-arrow open" id="arrow-${day.id}">▾</span>
+      </div>
+    </div>
+    <div class="table-wrap" id="body-${day.id}">
+      <table>
+        <thead>
+          <tr>
+            <th>التمرين</th>
+            <th>الجلسات</th>
+            <th>التكرار</th>
+            <th>وزني (كغ)</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+  return card;
+}
+
+function toggleCard(dayId) {
+  const body = document.getElementById('body-' + dayId);
+  const arrow = document.getElementById('arrow-' + dayId);
+  if (body.style.display === 'none') {
+    body.style.display = '';
+    arrow.classList.add('open');
+  } else {
+    body.style.display = 'none';
+    arrow.classList.remove('open');
+  }
+}
+
+function doSave(exId, dayId) {
+  const input = document.getElementById('inp-' + exId);
+  const btn = document.getElementById('btn-' + exId);
+  const row = document.getElementById('row-' + exId);
+  const val = input.value;
+
+  if (val === '') return;
+
+  weights[exId] = val;
+  saveWeights(weights);
+
+  // Flash feedback
+  btn.textContent = '✓ تم';
+  btn.classList.add('saved');
+  row.classList.add('saved-flash');
+
+  setTimeout(() => {
+    btn.textContent = 'حفظ';
+    btn.classList.remove('saved');
+    row.classList.remove('saved-flash');
+  }, 1400);
+
+  updateDayProgress(dayId);
+  updateOverallProgress();
+}
+
+// Render all cards
+function init() {
+  const container = document.getElementById('cards-container');
+  weekData.forEach((day, i) => {
+    container.appendChild(renderCard(day, i));
+  });
+  updateOverallProgress();
+}
+
+init();
+</script>
+</body>
+</html>
